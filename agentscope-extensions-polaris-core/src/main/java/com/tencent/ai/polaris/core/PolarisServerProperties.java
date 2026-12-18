@@ -43,6 +43,8 @@ public class PolarisServerProperties {
     private String skillAddress;
     private String namespace = DEFAULT_NAMESPACE;
     private String token;
+    private final Admin admin = new Admin();
+    private final CallReporting callReporting = new CallReporting();
 
     public PolarisServerProperties() {
     }
@@ -95,6 +97,73 @@ public class PolarisServerProperties {
 
     public void setToken(String token) {
         this.token = token;
+    }
+
+    public Admin getAdmin() {
+        return admin;
+    }
+
+    /** Polaris SDK admin listener settings used for Prometheus pull. */
+    public static class Admin {
+
+        private String host = "127.0.0.1";
+        private int port = 28080;
+
+        public String getHost() {
+            return host;
+        }
+
+        public void setHost(String host) {
+            this.host = host;
+        }
+
+        public int getPort() {
+            return port;
+        }
+
+        public void setPort(int port) {
+            this.port = port;
+        }
+    }
+
+    public CallReporting getCallReporting() {
+        return callReporting;
+    }
+
+    public static class CallReporting {
+
+        public enum Mode {
+            PUSH,
+            PULL
+        }
+
+        private boolean enabled;
+        private Mode mode = Mode.PUSH;
+        private String pushGatewayAddress;
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public Mode getMode() {
+            return mode;
+        }
+
+        public void setMode(Mode mode) {
+            this.mode = mode;
+        }
+
+        public String getPushGatewayAddress() {
+            return pushGatewayAddress;
+        }
+
+        public void setPushGatewayAddress(String pushGatewayAddress) {
+            this.pushGatewayAddress = pushGatewayAddress;
+        }
     }
 
     /**
