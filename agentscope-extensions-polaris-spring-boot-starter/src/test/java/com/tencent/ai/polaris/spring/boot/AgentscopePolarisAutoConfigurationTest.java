@@ -254,6 +254,25 @@ class AgentscopePolarisAutoConfigurationTest {
     }
 
     @Test
+    void shouldBindPullModeAndAdminEndpoint() {
+        new ApplicationContextRunner()
+                .withUserConfiguration(PropertiesOnlyConfig.class)
+                .withPropertyValues(
+                        "agentscope.polaris.call-reporting.enabled=true",
+                        "agentscope.polaris.call-reporting.mode=pull",
+                        "agentscope.polaris.admin.host=0.0.0.0",
+                        "agentscope.polaris.admin.port=29080")
+                .run(context -> {
+                    var properties = context.getBean(AgentScopePolarisProperties.class);
+                    var reporting = properties.getCallReporting();
+                    assertThat(reporting.isEnabled()).isTrue();
+                    assertThat(reporting.getMode().name()).isEqualTo("PULL");
+                    assertThat(properties.getAdmin().getHost()).isEqualTo("0.0.0.0");
+                    assertThat(properties.getAdmin().getPort()).isEqualTo(29080);
+                });
+    }
+
+    @Test
     void shouldBindPropertiesFromPrefix() {
         new ApplicationContextRunner()
                 .withUserConfiguration(PropertiesOnlyConfig.class)
@@ -262,6 +281,8 @@ class AgentscopePolarisAutoConfigurationTest {
                         "agentscope.polaris.skill-address=10.0.0.1:8094",
                         "agentscope.polaris.namespace=prod",
                         "agentscope.polaris.token=secret",
+                        "agentscope.polaris.call-reporting.enabled=true",
+                        "agentscope.polaris.call-reporting.push-gateway-address=10.0.0.3:9091",
                         "agentscope.polaris.a2a.enabled=true",
                         "agentscope.polaris.a2a.registry.ttl=10",
                         "agentscope.polaris.a2a.registry.port=18080")
@@ -272,6 +293,9 @@ class AgentscopePolarisAutoConfigurationTest {
                     assertThat(polarisProps.getSkillAddress()).isEqualTo("10.0.0.1:8094");
                     assertThat(polarisProps.getNamespace()).isEqualTo("prod");
                     assertThat(polarisProps.getToken()).isEqualTo("secret");
+                    assertThat(polarisProps.getCallReporting().isEnabled()).isTrue();
+                    assertThat(polarisProps.getCallReporting().getMode().name()).isEqualTo("PUSH");
+                    assertThat(polarisProps.getCallReporting().getPushGatewayAddress()).isEqualTo("10.0.0.3:9091");
 
                     AgentScopeA2aPolarisProperties a2aProps =
                             context.getBean(AgentScopeA2aPolarisProperties.class);
